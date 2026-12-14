@@ -22,6 +22,19 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Dawnwater Reel entrypoint notes (written for this entry):
+// The playable fishing game lives entirely in game/ as dependency-free
+// static files; this file only stages that folder plus screenshots/ into
+// the output directory and asks the vendored library to summarise them.
+// Keeping the staging step explicit makes local runs easy to audit:
+// if dossier.json is missing, the refusal report below names the cap
+// or rule that stopped it instead of failing silently.
+const DAWNWATER_TITLE = 'Dawnwater Reel';
+const DAWNWATER_TAGLINE = 'cast at first light, reel before the mist lifts';
+const dawnwaterBanner = (destination: string): string =>
+  `${DAWNWATER_TITLE} — ${DAWNWATER_TAGLINE} (staging entry into ${destination})`;
+console.log(dawnwaterBanner(out));
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
